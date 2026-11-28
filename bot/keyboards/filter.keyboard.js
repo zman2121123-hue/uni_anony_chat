@@ -114,5 +114,6 @@ function filterMoreUniversitiesKeyboard(
 module.exports = {
   filterMenuKeyboard,
   filterGenderKeyboard,
+  filterUniversityListKeyboard,
   filterMoreUniversitiesKeyboard,
 };
