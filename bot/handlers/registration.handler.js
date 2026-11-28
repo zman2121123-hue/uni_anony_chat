@@ -1,3 +1,4 @@
+const { card, progressBar, EFFECTS } = require('../../utils/ui');
 'use strict';
 
 const universityService = require('../../services/university.service');
@@ -105,21 +106,24 @@ async function completeRegistration(ctx, bioValue) {
   });
   ctx.state.user = updated;
 
-  const summary = [
-    '🎉 <b>Registration Complete!</b>',
+const summary = [
+    '🎉 <b>You’re All Set!</b>',
     '',
-    `🆔 <b>Anonymous ID:</b> <code>${escapeHtml(updated.anon_id)}</code>`,
-    `🏫 <b>University:</b> ${escapeHtml(updated.university?.name || 'Not set')}`,
-    `👤 <b>Gender:</b> ${formatGender(updated.gender)}`,
-    `🎂 <b>Age:</b> ${updated.age ? updated.age : 'Not shared'}`,
-    `🤝 <b>Preferred Match:</b> ${formatGender(updated.preferred_gender)}`,
-    `📝 <b>Bio:</b> ${updated.bio ? escapeHtml(updated.bio) : 'None'}`,
+    card([
+      `🆔 <b>ID:</b> <code>${escapeHtml(updated.anon_id)}</code>`,
+      `🏫 <b>Campus:</b> ${escapeHtml(updated.university?.name || 'Not set')}`,
+      `👤 <b>Gender:</b> ${formatGender(updated.gender)}`,
+      `🎂 <b>Age:</b> ${updated.age || 'Hidden'}`,
+      `🤝 <b>Matching:</b> ${formatGender(updated.preferred_gender)}`,
+      `📝 <b>Bio:</b> ${updated.bio ? escapeHtml(updated.bio) : 'None'}`,
+    ]),
     '',
-    'Your real Telegram identity is hidden from everyone you chat with. Use the menu below to start!',
+    '👇 Tap <b>🔍 Find a Stranger</b> to start your first anonymous chat!',
   ].join('\n');
 
   await ctx.reply(summary, {
     parse_mode: 'HTML',
+    message_effect_id: EFFECTS.CONFETTI,
     ...mainMenuKeyboard(),
   });
 }

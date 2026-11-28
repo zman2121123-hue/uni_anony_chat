@@ -6,27 +6,29 @@ const { startRegistration } = require('./registration.handler');
 const chatService = require('../../services/chat.service');
 const userService = require('../../services/user.service');
 const { MENU_BUTTONS, PRIVACY_NOTICE } = require('../../utils/constants');
-const { escapeHtml } = require('../../utils/helpers');
+const { escapeHtml, formatGender } = require('../../utils/helpers');
+const { card } = require('../../utils/ui');
 
 function buildHelpMessage() {
   return [
     '❓ <b>Anonymous University Chat — Help & Guide</b>',
     '',
-    '<b>How It Works:</b>',
-    '1. 🔍 <b>Find a Stranger</b> — Matches you with another available university student based on your preferred gender.',
-    '2. 🎯 <b>Find Someone by Filter</b> — Combine specific gender and university filters.',
-    '3. 💬 <b>Anonymous Messaging</b> — Send text, photos, videos, voice notes, audio, stickers, GIFs, video notes, and documents without exposing your identity.',
-    '4. 🛡 <b>Safety Controls</b> — End chats anytime, block users permanently, or submit moderation reports.',
+    card([
+      '1. 🔍 <b>Find a Stranger</b> — Matches you randomly using your preferred gender.',
+      '2. 🎯 <b>Find Someone by Filter</b> — Combine gender and university filters.',
+      '3. 💬 <b>Anonymous Messaging</b> — Send text, photos, videos, voice notes, stickers, GIFs & documents.',
+      '4. 🛡 <b>Safety Controls</b> — End chats anytime, block permanently, or submit reports.',
+    ]),
     '',
-    '<b>Useful Commands:</b>',
+    '<b>Commands:</b>',
     '• /start — Start or open main menu',
-    '• /menu — Show main menu buttons',
-    '• /next — End current chat and find a new partner',
+    '• /menu — Refresh main menu buttons',
+    '• /next — End chat and find a new partner',
     '• /stop — End current chat or cancel search',
-    '• /cancel — Cancel any active input prompt',
-    '• /help — Show this help guide',
+    '• /cancel — Cancel an active input prompt',
+    '• /help — Show this guide',
     '',
-    PRIVACY_NOTICE,
+    card(PRIVACY_NOTICE, { expandable: true }),
   ].join('\n');
 }
 
@@ -36,18 +38,17 @@ function registerStartHandlers(bot) {
 
     if (!user.registration_complete) {
       const welcome = [
-        '🎓 <b>Welcome to Anonymous University Chat!</b>',
+        '🎓 <b>CampusAnon — Anonymous University Chat</b>',
         '',
-        'Connect privately and anonymously with fellow university students across campuses.',
+        card([
+          '✨ <b>Random & Filtered Matching</b> — Connect across campuses by university & gender',
+          '💬 <b>Full Media Relay</b> — Text, photos, voice notes, stickers & videos',
+          '🛡 <b>Zero Identity Leaks</b> — Your Telegram handle & ID stay hidden',
+        ]),
         '',
-        '✨ <b>What you can do:</b>',
-        '• Meet students randomly or filter by university & gender',
-        '• Exchange text, photos, voice notes, stickers & media safely',
-        '• Stay 100% anonymous to your chat partners',
+        card(PRIVACY_NOTICE, { expandable: true }),
         '',
-        PRIVACY_NOTICE,
-        '',
-        'Let’s set up your anonymous student profile in <b>5 quick steps</b>!',
+        '👇 Complete your quick <b>5-step student setup</b> below:',
       ].join('\n');
 
       await ctx.reply(welcome, { parse_mode: 'HTML' });
@@ -62,13 +63,31 @@ function registerStartHandlers(bot) {
     const activeChat = await chatService.getActiveConversation(user.id);
     if (activeChat) {
       return ctx.reply(
-        `💬 Welcome back! You currently have an active anonymous chat with <b>${escapeHtml(activeChat.partner.anon_id)}</b>.\n\nSend a message to continue chatting, or use the controls below.`,
+        [
+          '💬 <b>Active Anonymous Chat</b>',
+          '',
+          card([
+            `🎭 <b>Partner:</b> <code>${escapeHtml(activeChat.partner.anon_id)}</code>`,
+            'Send a message below to continue chatting, or use the chat controls.',
+          ]),
+        ].join('\n'),
         { parse_mode: 'HTML', ...chatControlKeyboard() }
       );
     }
 
+    // <--- Replaced returning-user block starts here
     return ctx.reply(
-      `🎓 <b>Welcome back, ${escapeHtml(user.anon_id)}!</b>\n🏫 ${escapeHtml(user.university?.name || 'University not set')}\n\nChoose an option below to start connecting:`,
+      [
+        `🎓 <b>CampusAnon</b>  •  <code>${escapeHtml(user.anon_id)}</code>`,
+        '',
+        card([
+          `🏫 <b>Campus:</b> ${escapeHtml(user.university?.name || 'Not set')}`,
+          `🤝 <b>Match Preference:</b> ${formatGender(user.preferred_gender)}`,
+          '🟢 <b>Status:</b> Ready to chat',
+        ]),
+        '',
+        '👇 Choose an action below to start connecting:',
+      ].join('\n'),
       { parse_mode: 'HTML', ...mainMenuKeyboard() }
     );
   });
@@ -111,7 +130,6 @@ function registerStartHandlers(bot) {
     return ctx.reply('Nothing to cancel right now.');
   });
 
-  // Safe handler for decorative/noop buttons
   bot.action('noop', async (ctx) => {
     await ctx.answerCbQuery();
   });

@@ -1,79 +1,81 @@
 'use strict';
 
-const { Markup } = require('telegraf');
 const { truncate } = require('../../utils/helpers');
+const { cbBtn, inlineMenu } = require('../../utils/ui');
 
 function universitySelectKeyboard(universities, prefix = 'reg', includeBack = false) {
   const rows = universities.map((uni) => [
-    Markup.button.callback(
+    cbBtn(
       `${uni.is_verified ? '🏫' : '🎓'} ${truncate(uni.name, 42)}`,
       `${prefix}:u:${uni.id}`
     ),
   ]);
 
-  rows.push([Markup.button.callback('➕ My University Isn’t Listed (Add It)', `${prefix}:u:add`)]);
+  rows.push([
+    cbBtn('➕ Add My University', `${prefix}:u:add`, 'success'),
+  ]);
 
   if (includeBack) {
-    rows.push([Markup.button.callback('↩️ Cancel', `${prefix}:cancel`)]);
+    rows.push([cbBtn('↩️ Cancel', `${prefix}:cancel`)]);
   }
 
-  return Markup.inlineKeyboard(rows);
+  return inlineMenu(rows);
 }
 
 function genderKeyboard(prefix = 'reg', includeBack = true) {
   const rows = [
     [
-      Markup.button.callback('👨 Male', `${prefix}:g:male`),
-      Markup.button.callback('👩 Female', `${prefix}:g:female`),
+      cbBtn('👨 Male', `${prefix}:g:male`, 'primary'),
+      cbBtn('👩 Female', `${prefix}:g:female`, 'primary'),
     ],
-    [Markup.button.callback('🙈 Prefer not to say', `${prefix}:g:prefer_not_to_say`)],
+    [cbBtn('🙈 Prefer not to say', `${prefix}:g:prefer_not_to_say`)],
   ];
 
   if (includeBack) {
-    rows.push([Markup.button.callback('⬅️ Back to University', `${prefix}:back:uni`)]);
+    rows.push([cbBtn('⬅️ Back', `${prefix}:back:uni`)]);
   }
 
-  return Markup.inlineKeyboard(rows);
+  return inlineMenu(rows);
 }
 
 function ageKeyboard(prefix = 'reg', includeBack = true) {
-  const rows = [[Markup.button.callback('⏭ Skip Age', `${prefix}:age:skip`)]];
-  if (includeBack) {
-    rows.push([Markup.button.callback('⬅️ Back to Gender', `${prefix}:back:gender`)]);
-  } else {
-    rows.push([Markup.button.callback('↩️ Cancel', `${prefix}:cancel`)]);
-  }
-  return Markup.inlineKeyboard(rows);
+  const rows = [[cbBtn('⏭ Skip Age', `${prefix}:age:skip`)]];
+  rows.push([
+    includeBack
+      ? cbBtn('⬅️ Back', `${prefix}:back:gender`)
+      : cbBtn('↩️ Cancel', `${prefix}:cancel`),
+  ]);
+  return inlineMenu(rows);
 }
 
 function preferredGenderKeyboard(prefix = 'reg', includeBack = true) {
   const rows = [
-    [Markup.button.callback('🌍 Everyone', `${prefix}:p:everyone`)],
+    [cbBtn('🌍 Everyone', `${prefix}:p:everyone`, 'primary')],
     [
-      Markup.button.callback('👨 Male', `${prefix}:p:male`),
-      Markup.button.callback('👩 Female', `${prefix}:p:female`),
+      cbBtn('👨 Male', `${prefix}:p:male`),
+      cbBtn('👩 Female', `${prefix}:p:female`),
     ],
   ];
 
-  if (includeBack) {
-    rows.push([Markup.button.callback('⬅️ Back to Age', `${prefix}:back:age`)]);
-  } else {
-    rows.push([Markup.button.callback('↩️ Cancel', `${prefix}:cancel`)]);
-  }
-  return Markup.inlineKeyboard(rows);
+  rows.push([
+    includeBack
+      ? cbBtn('⬅️ Back', `${prefix}:back:age`)
+      : cbBtn('↩️ Cancel', `${prefix}:cancel`),
+  ]);
+  return inlineMenu(rows);
 }
 
 function bioKeyboard(prefix = 'reg', includeBack = true) {
-  const rows = [[Markup.button.callback('⏭ Skip Bio', `${prefix}:bio:skip`)]];
+  const rows = [[cbBtn('⏭ Skip & Finish', `${prefix}:bio:skip`, 'success')]];
   if (includeBack) {
-    rows.push([Markup.button.callback('⬅️ Back to Preference', `${prefix}:back:pref`)]);
+    rows.push([cbBtn('⬅️ Back', `${prefix}:back:pref`)]);
   } else {
     rows.push([
-      Markup.button.callback('🗑 Clear Bio', `${prefix}:bio:clear`),
-      Markup.button.callback('↩️ Cancel', `${prefix}:cancel`),
+      cbBtn('🗑 Clear Bio', `${prefix}:bio:clear`, 'danger'),
+      cbBtn('↩️ Cancel', `${prefix}:cancel`),
     ]);
   }
-  return Markup.inlineKeyboard(rows);
+  return inlineMenu(rows);
 }
 
 module.exports = {

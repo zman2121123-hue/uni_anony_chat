@@ -2,13 +2,20 @@
 
 const { Markup } = require('telegraf');
 const { MENU_BUTTONS } = require('../../utils/constants');
+const { cbBtn, keyBtn, inlineMenu, replyMenu } = require('../../utils/ui');
 
 function mainMenuKeyboard() {
-  return Markup.keyboard([
-    [MENU_BUTTONS.FIND_STRANGER, MENU_BUTTONS.FIND_BY_FILTER],
-    [MENU_BUTTONS.MY_CHAT, MENU_BUTTONS.MY_PROFILE],
-    [MENU_BUTTONS.SETTINGS, MENU_BUTTONS.HELP],
-  ]).resize();
+  return replyMenu(
+    [
+      [
+        keyBtn(MENU_BUTTONS.FIND_STRANGER, 'primary'),
+        keyBtn(MENU_BUTTONS.FIND_BY_FILTER, 'primary'),
+      ],
+      [keyBtn(MENU_BUTTONS.MY_CHAT), keyBtn(MENU_BUTTONS.MY_PROFILE)],
+      [keyBtn(MENU_BUTTONS.SETTINGS), keyBtn(MENU_BUTTONS.HELP)],
+    ],
+    'Tap Find a Stranger or choose a menu option...'
+  );
 }
 
 function removeKeyboard() {
@@ -16,33 +23,45 @@ function removeKeyboard() {
 }
 
 function profileKeyboard() {
-  return Markup.inlineKeyboard([
-    [Markup.button.callback('🏫 Change University', 'prof:edit:uni')],
-    [Markup.button.callback('🤝 Change Preferred Gender', 'prof:edit:pref')],
-    [Markup.button.callback('🎂 Change Age', 'prof:edit:age')],
-    [Markup.button.callback('📝 Edit Bio', 'prof:edit:bio')],
-    [Markup.button.callback('🎯 Matching Filters', 'flt:open')],
+  return inlineMenu([
+    [
+      cbBtn('🏫 University', 'prof:edit:uni'),
+      cbBtn('🤝 Preference', 'prof:edit:pref'),
+    ],
+    [
+      cbBtn('🎂 Age', 'prof:edit:age'),
+      cbBtn('📝 Edit Bio', 'prof:edit:bio'),
+    ],
+    [cbBtn('🎯 Configure Matching Filters', 'flt:open', 'primary')],
   ]);
 }
 
 function settingsKeyboard(notificationsEnabled) {
   const notifLabel = notificationsEnabled
-    ? '🔔 Notifications: ON (Tap to Disable)'
-    : '🔕 Notifications: OFF (Tap to Enable)';
+    ? '🔔 Notifications: ON'
+    : '🔕 Notifications: OFF';
 
-  return Markup.inlineKeyboard([
-    [Markup.button.callback(notifLabel, 'prof:toggle:notif')],
-    [Markup.button.callback('🎯 Configure Matching Filters', 'flt:open')],
-    [Markup.button.callback('🚫 Manage Blocked Users', 'prof:blocks')],
-    [Markup.button.callback('🕘 Block / Report Recent Partner', 'chat:recent')],
-    [Markup.button.callback('🗑 Delete My Account', 'prof:del:ask')],
+  return inlineMenu([
+    [
+      cbBtn(
+        notifLabel,
+        'prof:toggle:notif',
+        notificationsEnabled ? 'success' : undefined
+      ),
+    ],
+    [cbBtn('🎯 Matching Filters', 'flt:open', 'primary')],
+    [
+      cbBtn('🚫 Blocked List', 'prof:blocks'),
+      cbBtn('🕘 Recent Partners', 'chat:recent'),
+    ],
+    [cbBtn('🗑 Delete My Account', 'prof:del:ask', 'danger')],
   ]);
 }
 
 function deleteAccountConfirmKeyboard() {
-  return Markup.inlineKeyboard([
-    [Markup.button.callback('⚠️ Yes, Permanently Delete My Account', 'prof:del:confirm')],
-    [Markup.button.callback('↩️ Cancel', 'prof:settings')],
+  return inlineMenu([
+    [cbBtn('⚠️ Yes, Permanently Delete', 'prof:del:confirm', 'danger')],
+    [cbBtn('↩️ Keep My Account', 'prof:settings')],
   ]);
 }
 

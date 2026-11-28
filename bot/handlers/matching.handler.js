@@ -1,3 +1,4 @@
+const { card, EFFECTS } = require('../../utils/ui');
 'use strict';
 
 const matchingService = require('../../services/matching.service');
@@ -17,30 +18,34 @@ async function notifyMatchFound(ctx, matchResult) {
   const user = ctx.state.user;
 
   const userMsg = [
-    '🎉 <b>Stranger Found!</b>',
+    '✨ <b>Match Found!</b>',
     '',
-    `You are now connected anonymously with <b>${escapeHtml(matchResult.partner_anon_id)}</b>.`,
-    'Say hello! Send text, photos, voice notes, stickers, or media.',
-    '',
-    '<i>Tap 👤 Anonymous Profile to view their bio & university, or ❌ End Chat anytime.</i>',
+    card([
+      `🎭 <b>Partner:</b> <code>${escapeHtml(matchResult.partner_anon_id)}</code>`,
+      '💬 Send text, photos, voice notes, stickers, or videos.',
+      '👤 Tap <b>Anonymous Profile</b> anytime to see their campus & bio.',
+    ]),
   ].join('\n');
 
   await ctx.reply(userMsg, {
     parse_mode: 'HTML',
+    message_effect_id: EFFECTS.CONFETTI,
     ...chatControlKeyboard(),
   });
 
   const partnerMsg = [
-    '🎉 <b>Stranger Found!</b>',
+    '✨ <b>Match Found!</b>',
     '',
-    `You are now connected anonymously with <b>${escapeHtml(user.anon_id)}</b>.`,
-    'Say hello! Send text, photos, voice notes, stickers, or media.',
-    '',
-    '<i>Tap 👤 Anonymous Profile to view their bio & university, or ❌ End Chat anytime.</i>',
+    card([
+      `🎭 <b>Partner:</b> <code>${escapeHtml(user.anon_id)}</code>`,
+      '💬 Send text, photos, voice notes, stickers, or videos.',
+      '👤 Tap <b>Anonymous Profile</b> anytime to see their campus & bio.',
+    ]),
   ].join('\n');
 
   await safeSendMessage(ctx.telegram, matchResult.partner_telegram_id, partnerMsg, {
     disable_notification: matchResult.partner_notifications_enabled === false,
+    message_effect_id: EFFECTS.CONFETTI,
     ...chatControlKeyboard(),
   });
 }
