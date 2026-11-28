@@ -1,3 +1,4 @@
+const subscriptionService = require('../../services/subscription.service');
 'use strict';
 
 const { Markup } = require('telegraf');
@@ -33,6 +34,11 @@ const {
 } = require('../../utils/helpers');
 
 function buildProfileMessage(user) {
+  const sub = subscriptionService.formatSubscriptionExpiry(user);
+  const planLine = sub
+    ? `💎 <b>Filter Pass:</b> Active until ${sub.dateStr} (${sub.daysLeft}d left)`
+    : '💎 <b>Filter Pass:</b> Free Plan (70 Birr/mo to unlock)';
+
   return [
     '👤 <b>Your Anonymous Profile</b>',
     '',
@@ -42,6 +48,7 @@ function buildProfileMessage(user) {
     `🎂 <b>Age:</b> ${user.age ? user.age : 'Not shared'}`,
     `🤝 <b>Preferred Match:</b> ${formatGender(user.preferred_gender)}`,
     `📝 <b>Bio:</b> ${user.bio ? escapeHtml(user.bio) : 'No bio set'}`,
+    planLine,
     '',
     '<i>Only your Anonymous ID, University, and Bio are shown to matched partners.</i>',
   ].join('\n');

@@ -1,3 +1,6 @@
+const subscriptionService = require('../../services/subscription.service');
+const { showSubscriptionPaywall } = require('./subscription.handler');
+
 'use strict';
 
 const userService = require('../../services/user.service');
@@ -76,7 +79,7 @@ async function handleFilterText(ctx) {
 }
 
 function registerFilterHandlers(bot) {
-  bot.hears(MENU_BUTTONS.FIND_BY_FILTER, requireRegistered, async (ctx) => {
+  bot.hears(MENU_BUTTONS.FIND_BY_FILTER, requireRegistered,requireSubscription, async (ctx) => {
     const user = ctx.state.user;
     if (user.state && Object.keys(user.state).length > 0) {
       ctx.state.user = await userService.clearUserState(user.id);
@@ -87,12 +90,12 @@ function registerFilterHandlers(bot) {
     });
   });
 
-  bot.action('flt:open', requireRegistered, async (ctx) => {
+  bot.action('flt:open', requireRegistered,requireSubscription,async (ctx) => {
     await safeAnswerCb(ctx);
     return showFilterMenu(ctx);
   });
 
-  bot.action('flt:gender', requireRegistered, async (ctx) => {
+  bot.action('flt:gender', requireRegistered,requireSubscription, async (ctx) => {
     await safeAnswerCb(ctx);
     const user = ctx.state.user;
     return safeEditOrReply(
@@ -102,7 +105,7 @@ function registerFilterHandlers(bot) {
     );
   });
 
-  bot.action(/^flt:setg:(everyone|male|female)$/, requireRegistered, async (ctx) => {
+  bot.action(/^flt:setg:(everyone|male|female)$/, requireRegistered,requireSubscription,async (ctx) => {
     const gender = ctx.match[1];
     ctx.state.user = await userService.updateUser(ctx.state.user.id, {
       filter_gender: gender,
@@ -111,7 +114,7 @@ function registerFilterHandlers(bot) {
     return showFilterMenu(ctx);
   });
 
-  bot.action('flt:uni', requireRegistered, async (ctx) => {
+  bot.action('flt:uni', requireRegistered,requireSubscription,async (ctx) => {
     await safeAnswerCb(ctx);
     const universities = await universityService.getPopularUniversities(8);
     return safeEditOrReply(
@@ -121,7 +124,7 @@ function registerFilterHandlers(bot) {
     );
   });
 
-  bot.action('flt:uni:search', requireRegistered, async (ctx) => {
+  bot.action('flt:uni:search', requireRegistered,requireSubscription,async (ctx) => {
     await safeAnswerCb(ctx);
     ctx.state.user = await userService.setUserState(ctx.state.user.id, {
       step: 'filter_uni_search',
@@ -132,7 +135,7 @@ function registerFilterHandlers(bot) {
     );
   });
 
-  bot.action('flt:setu:any', requireRegistered, async (ctx) => {
+  bot.action('flt:setu:any', requireRegistered,requireSubscription,async (ctx) => {
     ctx.state.user = await userService.updateUser(ctx.state.user.id, {
       filter_university_id: null,
     });
@@ -140,7 +143,7 @@ function registerFilterHandlers(bot) {
     return showFilterMenu(ctx);
   });
 
-  bot.action(/^flt:setu:([0-9a-f-]{36})$/i, requireRegistered, async (ctx) => {
+  bot.action(/^flt:setu:([0-9a-f-]{36})$/i, requireRegistered,requireSubscription,async (ctx) => {
     const uniId = ctx.match[1];
     if (!isValidUUID(uniId)) return safeAnswerCb(ctx, 'Invalid selection.');
 
@@ -154,7 +157,7 @@ function registerFilterHandlers(bot) {
     return showFilterMenu(ctx);
   });
 
-  bot.action('flt:reset', requireRegistered, async (ctx) => {
+  bot.action('flt:reset', requireRegistered,requireSubscription,async (ctx) => {
     ctx.state.user = await userService.updateUser(ctx.state.user.id, {
       filter_gender: 'everyone',
       filter_university_id: null,
@@ -162,6 +165,13 @@ function registerFilterHandlers(bot) {
     await safeAnswerCb(ctx, 'Filters reset to Everyone / Any University');
     return showFilterMenu(ctx);
   });
+}
+async function requireSubscription(ctx, next) {
+  if (!subscriptionService.hasActiveSubscription(ctx.state.user)) {
+    await safeAnswerCb(ctx);
+    return showSubscriptionPaywall(ctx);
+  }
+  return next();
 }
 
 module.exports = {

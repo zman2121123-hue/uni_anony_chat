@@ -1,3 +1,7 @@
+const {
+  registerSubscriptionHandlers,
+  handleSubscriptionMessage,
+} = require('./bot/handlers/subscription.handler');
 'use strict';
 
 const https = require('https');
@@ -43,6 +47,7 @@ function createBot() {
   // 2. Register feature handlers (commands, menu buttons, inline callbacks)
   registerStartHandlers(bot);
   registerRegistrationHandlers(bot);
+  registerSubscriptionHandlers(bot);
   registerAdminHandlers(bot);
   registerMatchingHandlers(bot);
   registerFilterHandlers(bot);
@@ -71,6 +76,9 @@ function createBot() {
         if (handled) return;
       } else if (step.startsWith('admin_')) {
         const handled = await handleAdminText(ctx);
+        if (handled) return;
+      } else if (step.startsWith('sub_')) {
+        const handled = await handleSubscriptionMessage(ctx);
         if (handled) return;
       }
     }

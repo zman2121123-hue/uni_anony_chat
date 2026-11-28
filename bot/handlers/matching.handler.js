@@ -70,6 +70,8 @@ async function executeSearch(ctx, { filterGender, filterUniversityId, filterUniv
       chatControlKeyboard()
     );
   }
+  
+  
 
   if (result.status === 'incomplete_profile') {
     return ctx.reply('📋 Please complete your profile first using /start.');
@@ -77,6 +79,11 @@ async function executeSearch(ctx, { filterGender, filterUniversityId, filterUniv
 
   if (result.status === 'banned') {
     return ctx.reply('🚫 Your account is currently suspended.');
+  }
+
+  if (result.status === 'subscription_required') {
+    const { showSubscriptionPaywall } = require('./subscription.handler');
+    return showSubscriptionPaywall(ctx);
   }
 
   if (result.status === 'matched') {

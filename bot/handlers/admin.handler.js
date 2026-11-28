@@ -22,6 +22,7 @@ const {
 function adminHomeKeyboard() {
   return Markup.inlineKeyboard([
     [Markup.button.callback('📊 Platform Statistics', 'adm:stats')],
+    [Markup.button.callback('💳 Pending Payments (70 ETB)', 'adm:pays:0')],
     [Markup.button.callback('🚩 Pending Reports', 'adm:reps:pending:0')],
     [Markup.button.callback('🔎 Lookup User (Ban / Unban)', 'adm:lookup')],
     [Markup.button.callback('🏫 Manage Universities', 'adm:unis:0')],

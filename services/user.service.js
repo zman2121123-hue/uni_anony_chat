@@ -16,6 +16,7 @@ const USER_SELECT = `
   bio,
   notifications_enabled,
   registration_complete,
+  subscription_expires_at,
   is_banned,
   ban_reason,
   banned_at,

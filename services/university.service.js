@@ -4,16 +4,26 @@ const { supabase } = require('../config/supabase');
 const { normalizeUniversityName, cleanDisplayText, isValidUUID } = require('../utils/helpers');
 const { MAX_UNIVERSITY_NAME_LENGTH } = require('../utils/constants');
 
-async function getPopularUniversities(limit = 10) {
+const FEATURED_UNIVERSITIES = [
+  'hawassa university',
+  'bahir dar university',
+  'addis ababa university',
+];
+
+async function getPopularUniversities() {
   const { data, error } = await supabase
     .from('universities')
-    .select('id, name, is_verified')
-    .order('is_verified', { ascending: false })
-    .order('name', { ascending: true })
-    .limit(limit);
+    .select('id, name, is_verified, normalized_name')
+    .in('normalized_name', FEATURED_UNIVERSITIES);
 
   if (error) throw error;
-  return data || [];
+
+  // Preserve exact button order: Hawassa -> Bahir Dar -> Addis Ababa
+  return (data || []).sort(
+    (a, b) =>
+      FEATURED_UNIVERSITIES.indexOf(a.normalized_name) -
+      FEATURED_UNIVERSITIES.indexOf(b.normalized_name)
+  );
 }
 
 async function searchUniversities(query, limit = 10) {

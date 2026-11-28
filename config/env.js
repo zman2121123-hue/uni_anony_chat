@@ -62,6 +62,15 @@ const config = Object.freeze({
   webhookDomain,
   webhookSecret,
   logLevel: (process.env.LOG_LEVEL || 'info').trim().toLowerCase(),
+subscription: Object.freeze({
+    priceEtb: Number.parseInt(process.env.SUBSCRIPTION_PRICE_ETB || '70', 10),
+    durationDays: Number.parseInt(process.env.SUBSCRIPTION_DURATION_DAYS || '60', 10),
+    telebirrNumber: (process.env.TELEBIRR_NUMBER || 'Not configured').trim(),
+    telebirrName: (process.env.TELEBIRR_NAME || 'CampusAnon').trim(),
+    cbeAccount: (process.env.CBE_ACCOUNT || 'Not configured').trim(),
+    cbeName: (process.env.CBE_NAME || 'CampusAnon').trim(),
+  }),
+
 });
 
 module.exports = config;

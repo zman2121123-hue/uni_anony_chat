@@ -31,10 +31,10 @@ async function promptUniversityStep(ctx) {
     step: 'reg_uni_search',
   });
 
-  const universities = await universityService.getPopularUniversities(8);
+  const universities = await universityService.getPopularUniversities();
   return safeEditOrReply(
     ctx,
-    '<b>Step 1 of 5 — Select Your University</b> 🏫\n\nTap your university below, or <b>type its name</b> to search:',
+    '<b>Step 1 of 5 — Select Your University</b> 🏫\n\nTap your university below, or <b>type its name</b> if you are from another university:',
     universitySelectKeyboard(universities, 'reg', false)
   );
 }
