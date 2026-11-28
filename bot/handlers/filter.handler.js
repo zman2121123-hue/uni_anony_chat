@@ -10,6 +10,7 @@ const {
   filterMenuKeyboard,
   filterGenderKeyboard,
   filterUniversityListKeyboard,
+  filterMoreUniversitiesKeyboard
 } = require('../keyboards/filter.keyboard');
 const { MENU_BUTTONS } = require('../../utils/constants');
 const {
@@ -72,7 +73,9 @@ async function handleFilterText(ctx) {
     `🔍 Select a university filter for "<b>${escapeHtml(query)}</b>":`,
     {
       parse_mode: 'HTML',
-      ...filterUniversityListKeyboard(results, user.filter_university_id),
+      ...filterUniversityListKeyboard(results, user.filter_university_id, {
+        showMore: false,
+      }),
     }
   );
   return true;
@@ -121,6 +124,25 @@ function registerFilterHandlers(bot) {
       ctx,
       '🏫 <b>Filter by University</b>\n\nSelect a university or tap <b>Search University by Name</b>:',
       filterUniversityListKeyboard(universities, ctx.state.user.filter_university_id)
+    );
+  });
+  // Browse paginated "More Universities" inside Matching Filters
+  bot.action(/^flt:uni:more:(\d+)$/, requireRegistered, requireSubscription, async (ctx) => {
+    await safeAnswerCb(ctx);
+    const page = Number.parseInt(ctx.match[1], 10);
+    const { universities, hasMore } =
+      await universityService.getOtherUniversities(page, 6);
+
+    return safeEditOrReply(
+      ctx,
+      universities.length > 0
+        ? `📋 <b>More Universities (Page ${page + 1})</b>\n\nTap a university to filter matches:`
+        : '📋 <b>More Universities</b>\n\nNo additional universities registered yet.',
+      filterMoreUniversitiesKeyboard(
+        universities,
+        ctx.state.user.filter_university_id,
+        { page, hasMore }
+      )
     );
   });
 

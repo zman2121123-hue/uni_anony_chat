@@ -12,8 +12,8 @@ const {
   deleteAccountConfirmKeyboard,
 } = require('../keyboards/main.keyboard');
 const {
-  universitySelectKeyboard,
   preferredGenderKeyboard,
+  moreUniversitiesKeyboard,
   ageKeyboard,
   bioKeyboard,
 } = require('../keyboards/registration.keyboard');
@@ -76,7 +76,7 @@ async function handleProfileText(ctx) {
     return true;
   }
 
-  if (step === 'edit_uni_search') {
+if (step === 'edit_uni_search') {
     const matches = await universityService.searchUniversities(text, 8);
     await ctx.reply(
       matches.length > 0
@@ -84,7 +84,7 @@ async function handleProfileText(ctx) {
         : `No university matched "<b>${escapeHtml(text)}</b>". Tap below to add it:`,
       {
         parse_mode: 'HTML',
-        ...universitySelectKeyboard(matches, 'prof', true),
+        ...universitySelectKeyboard(matches, 'prof', true, { showMore: false }),
       }
     );
     return true;
@@ -205,6 +205,38 @@ function registerProfileHandlers(bot) {
     return safeEditOrReply(
       ctx,
       '➕ Type the full official name of your university (or send /cancel):'
+    );
+  });
+
+// Browse paginated "More Universities" when editing profile
+  bot.action(/^prof:u:more:(\d+)$/, requireRegistered, async (ctx) => {
+    await safeAnswerCb(ctx);
+    const page = Number.parseInt(ctx.match[1], 10);
+    const { universities, hasMore } =
+      await universityService.getOtherUniversities(page, 6);
+
+    return safeEditOrReply(
+      ctx,
+      universities.length > 0
+        ? `📋 <b>More Universities (Page ${page + 1})</b>\n\nSelect your campus or type its name to search:`
+        : '📋 <b>More Universities</b>\n\nNo other universities listed yet. Tap <b>➕ Add Mine</b> to add yours:',
+      moreUniversitiesKeyboard(universities, {
+        page,
+        hasMore,
+        prefix: 'prof',
+        includeBack: true,
+      })
+    );
+  });
+
+  // Return to the Top 3 universities list
+  bot.action('prof:u:top', requireRegistered, async (ctx) => {
+    await safeAnswerCb(ctx);
+    const universities = await universityService.getPopularUniversities();
+    return safeEditOrReply(
+      ctx,
+      '🏫 <b>Change University</b>\n\nSelect a university below or type its name to search:',
+      universitySelectKeyboard(universities, 'prof', true)
     );
   });
 

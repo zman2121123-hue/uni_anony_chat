@@ -8,6 +8,7 @@ const {
   genderKeyboard,
   ageKeyboard,
   preferredGenderKeyboard,
+  moreUniversitiesKeyboard,
   bioKeyboard,
 } = require('../keyboards/registration.keyboard');
 const { mainMenuKeyboard } = require('../keyboards/main.keyboard');
@@ -142,14 +143,14 @@ async function handleRegistrationText(ctx) {
     return true;
   }
 
-  if (step === 'reg_uni_search') {
+if (step === 'reg_uni_search') {
     const matches = await universityService.searchUniversities(text, 8);
     if (matches.length === 0) {
       await ctx.reply(
-        `No university found matching "<b>${escapeHtml(text)}</b>".\n\nTap <b>Add It</b> below to add your university, or try another search term:`,
+        `No university found matching "<b>${escapeHtml(text)}</b>".\n\nTap <b>Add My University</b> below to add your campus, or try another search term:`,
         {
           parse_mode: 'HTML',
-          ...universitySelectKeyboard([], 'reg', false),
+          ...universitySelectKeyboard([], 'reg', false, { showMore: false }),
         }
       );
       return true;
@@ -159,7 +160,7 @@ async function handleRegistrationText(ctx) {
       `🔍 Search results for "<b>${escapeHtml(text)}</b>":\nTap your university below:`,
       {
         parse_mode: 'HTML',
-        ...universitySelectKeyboard(matches, 'reg', false),
+        ...universitySelectKeyboard(matches, 'reg', false, { showMore: false }),
       }
     );
     return true;
@@ -245,6 +246,35 @@ function registerRegistrationHandlers(bot) {
       ctx,
       '➕ <b>Add Your University</b>\n\nPlease type the full official name of your university (e.g., <i>Hawassa University</i>):'
     );
+  });
+  // Browse paginated "More Universities" during registration
+  bot.action(/^reg:u:more:(\d+)$/, async (ctx) => {
+    await safeAnswerCb(ctx);
+    const page = Number.parseInt(ctx.match[1], 10);
+    const { universities, total, hasMore } =
+      await universityService.getOtherUniversities(page, 6);
+
+    const text =
+      universities.length > 0
+        ? `📋 <b>More Universities (Page ${page + 1})</b>\n\nTap your university below, type its name to search, or tap <b>➕ Add Mine</b>:`
+        : '📋 <b>More Universities</b>\n\nNo other universities are listed yet. Type your university name or tap <b>➕ Add Mine</b>:';
+
+    return safeEditOrReply(
+      ctx,
+      text,
+      moreUniversitiesKeyboard(universities, {
+        page,
+        hasMore: total > 0 && hasMore,
+        prefix: 'reg',
+        includeBack: false,
+      })
+    );
+  });
+
+  // Return from "More Universities" back to the Top 3 view
+  bot.action('reg:u:top', async (ctx) => {
+    await safeAnswerCb(ctx);
+    return promptUniversityStep(ctx);
   });
 
   // Select university by UUID

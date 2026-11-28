@@ -43,7 +43,11 @@ function filterGenderKeyboard(currentGender) {
   ]);
 }
 
-function filterUniversityListKeyboard(universities, currentUniversityId) {
+function filterUniversityListKeyboard(
+  universities,
+  currentUniversityId,
+  { showMore = true } = {}
+) {
   const rows = [
     [
       cbBtn(
@@ -65,13 +69,50 @@ function filterUniversityListKeyboard(universities, currentUniversityId) {
     ]);
   }
 
-  rows.push([cbBtn('🔍 Search University by Name', 'flt:uni:search', 'primary')]);
+  if (showMore) {
+    rows.push([
+      cbBtn('📋 More Universities', 'flt:uni:more:0', 'primary'),
+      cbBtn('🔍 Search', 'flt:uni:search'),
+    ]);
+  } else {
+    rows.push([cbBtn('🔍 Search University by Name', 'flt:uni:search', 'primary')]);
+  }
+
   rows.push([cbBtn('⬅️ Back to Filters', 'flt:open')]);
+  return inlineMenu(rows);
+}
+
+function filterMoreUniversitiesKeyboard(
+  universities,
+  currentUniversityId,
+  { page = 0, hasMore = false } = {}
+) {
+  const rows = universities.map((uni) => {
+    const selected = currentUniversityId === uni.id;
+    return [
+      cbBtn(
+        `${selected ? '✅ ' : ''}🏫 ${truncate(uni.name, 38)}`,
+        `flt:setu:${uni.id}`,
+        selected ? 'primary' : undefined
+      ),
+    ];
+  });
+
+  const navRow = [];
+  if (page > 0) navRow.push(cbBtn('⬅️ Prev', `flt:uni:more:${page - 1}`));
+  if (hasMore) navRow.push(cbBtn('Next ➡️', `flt:uni:more:${page + 1}`));
+  if (navRow.length > 0) rows.push(navRow);
+
+  rows.push([
+    cbBtn('⬅️ Top 3', 'flt:uni'),
+    cbBtn('🔍 Search', 'flt:uni:search', 'primary'),
+  ]);
+
   return inlineMenu(rows);
 }
 
 module.exports = {
   filterMenuKeyboard,
   filterGenderKeyboard,
-  filterUniversityListKeyboard,
+  filterMoreUniversitiesKeyboard,
 };

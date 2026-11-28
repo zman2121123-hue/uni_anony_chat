@@ -25,6 +25,27 @@ async function getPopularUniversities() {
       FEATURED_UNIVERSITIES.indexOf(b.normalized_name)
   );
 }
+async function getOtherUniversities(page = 0, pageSize = 6) {
+  const from = page * pageSize;
+  const to = from + pageSize - 1;
+  const excludedList = `(${FEATURED_UNIVERSITIES.map((n) => `"${n}"`).join(',')})`;
+
+  const { data, count, error } = await supabase
+    .from('universities')
+    .select('id, name, is_verified', { count: 'exact' })
+    .not('normalized_name', 'in', excludedList)
+    .order('is_verified', { ascending: false })
+    .order('name', { ascending: true })
+    .range(from, to);
+
+  if (error) throw error;
+  const total = count || 0;
+  return {
+    universities: data || [],
+    total,
+    hasMore: to + 1 < total,
+  };
+}
 
 async function searchUniversities(query, limit = 10) {
   const clean = normalizeUniversityName(query);
@@ -145,6 +166,7 @@ module.exports = {
   getPopularUniversities,
   searchUniversities,
   getUniversityById,
+  getOtherUniversities,
   findOrCreateUniversity,
   listAllUniversities,
   setUniversityVerified,
